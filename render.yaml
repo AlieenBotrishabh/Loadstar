@@ -27,9 +27,12 @@ services:
       # the first request after a cold start from failing before Bolt is up.
       - key: COGNODB_TIMEOUT_SECONDS
         value: '25'
-      # Set this to the deployed frontend origin, e.g. https://loadstar.vercel.app
+      # Both stable Vercel aliases for the frontend. Not a secret, so it is set
+      # here rather than prompted for. Add more origins comma-separated if you
+      # attach a custom domain.
       - key: CORS_ORIGINS
-        sync: false
+        value: https://loadstar-nine.vercel.app,https://loadstar-alieenbotrishabhs-projects.vercel.app
+      # Prompted for on first deploy and stored as secrets. Never in the repo.
       - key: COGNODB_URI
         sync: false
       - key: COGNODB_PASSWORD
