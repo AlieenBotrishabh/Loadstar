@@ -31,7 +31,7 @@ that follow are all the same shape:
   sit on *every* route between two points, so that no amount of rerouting avoids them?
 
 Loadstar answers all four, against a network of 85 real ports, airports, rail and inland terminals
-connected by 428 real corridors.
+connected by 448 real services.
 
 ## Why a graph database?
 
@@ -115,10 +115,10 @@ graph LR
 ```
 
 **Nodes** — `Hub` (85), `Carrier` (15), `Commodity` (20), `Customer` (150), `Shipment` (600),
-`Disruption` (10), `Region` (11).
-**Relationships** — `LEG` (428), `ROUTED_VIA` (~2,400), `ORIGIN`, `DESTINATION`, `CONTAINS`,
-`BOOKED`, `SERVES`, `AFFECTS`, `LOCATED_IN`. About 890 nodes and 5,400 relationships in total,
-sized deliberately for the free c0 tier (0.5 vCPU, 256 MB RAM).
+`Disruption` (10), `Region` (11) — 891 in total.
+**Relationships** — `LEG` (448), `ROUTED_VIA` (3,031), `ORIGIN` (600), `DESTINATION` (600),
+`CONTAINS` (600), `BOOKED` (600), `SERVES` (399), `LOCATED_IN` (85), `AFFECTS` (25) — 6,388 in
+total. Sized deliberately for the free c0 tier (0.5 vCPU, 256 MB RAM).
 
 ### Four modelling decisions worth defending
 
@@ -150,6 +150,7 @@ shows is what the service runs. They live in [`backend/app/cypher/`](backend/app
 | Query | Hops | What it does |
 |---|---|---|
 | `SEARCH_ROUTES` | 1–4 | Ranks every route by cost, time, CO₂ or reliability, accumulated with `reduce` |
+| `COUNT_ROUTES` | 1–4 | How many distinct routes a lane has at all |
 | `FIND_CHOKEPOINTS` | 1–4 | Hubs present on *every* viable route between a pair |
 | `BLAST_RADIUS` | 2 | Every container standing behind one disruption |
 | `EXPOSED_SHIPMENTS` | 4 | Those bookings with their customer and commodity |
@@ -170,9 +171,48 @@ must not happen. So the pattern keeps a literal `*1..4` ceiling and the caller's
 applied by a parameterised predicate:
 
 ```cypher
-MATCH path = (origin:Hub {code: $origin})-[legs:LEG*1..4]->(destination:Hub {code: $destination})
+MATCH path = (origin:Hub {code: $origin})-[:LEG*1..4]->(destination:Hub {code: $destination})
 WHERE length(path) <= $max_hops   -- the user's limit, as a parameter
 ```
+
+### Two things CognoDB does differently from Neo4j
+
+Both were found by running against a live instance, not by reading docs, and both are worth knowing
+before you write a traversal against it.
+
+**1. You cannot bind a variable to a variable-length pattern.** This is the spelling every Neo4j
+example uses:
+
+```cypher
+MATCH path = (a)-[legs:LEG*1..4]->(b)
+WHERE all(leg IN legs WHERE leg.capacity_teu >= $teu)   -- fails on CognoDB
+```
+
+There, `legs` binds to a **Path**, not a list of relationships, and every list function applied to
+it fails at runtime with `all() requires list, got *types.Path`. The portable form binds only the
+path and takes its lists explicitly — `nodes()` and `relationships()` both return real lists on both
+engines:
+
+```cypher
+MATCH path = (a)-[:LEG*1..4]->(b)
+WHERE length(path) <= $max_hops
+WITH path, nodes(path) AS route_hubs, relationships(path) AS legs
+WHERE all(leg IN legs WHERE leg.capacity_teu >= $teu)   -- works on both
+```
+
+This costs nothing and arguably reads better, since the cheap path filter now runs before the list
+predicates. A [test](backend/tests/test_cypher_safety.py) asserts the Neo4j spelling never comes
+back, because it fails only against a live instance.
+
+**2. An oversized write batch can be dropped silently.** The first version of the shipment loader
+put two `UNWIND`s in one query — over route positions and again over transit waypoints — which
+multiply. The c0 instance did not error; it wrote 570 of 600 shipments and reported success. That is
+a worse failure than a crash, so the loader now flattens the itinerary in Python (one row in, one
+relationship out) and **verifies its own counts** before declaring success.
+
+Everything else the app uses behaved exactly as Neo4j does: `reduce`, `all`/`none`/`any`, nested
+list predicates, list slicing, map projections, `count(DISTINCT …)`, `startNode`/`endNode`, and
+uniqueness constraints.
 
 ---
 
@@ -208,7 +248,19 @@ python backend/scripts/verify.py
 ```
 
 Runs all thirteen headline queries against the live instance and prints a real result from each.
-This is the fastest way to confirm the graph is serving what the app needs.
+This is the fastest way to confirm the graph is serving what the app needs. Against a free c0
+instance it looks like this:
+
+```
+  [ok]   network counters                     829ms  85 hubs, 448 services, 600 shipments, 8 live disruptions
+  [ok]   route search (Nhava Sheva -> Rotterdam)  3210ms  8 routes; best INNSA -> NLRTM at $2,199/TEU in 23.9d
+  [ok]   multi-hop traversal (2+ legs)       2181ms  4 legs: VNSGN -> SGSIN -> NLRTM -> RLVEN -> RLDUI
+  [ok]   chokepoint detection                3744ms  159 routes; hubs on every one: none
+  [ok]   disruption blast radius             4267ms  Suez Canal transit halt: 101 boxes, 1885 TEU, $426,502,000
+  [ok]   reroute delta (Suez closed)         5115ms  +8.8d, $+610/TEU, +0 legs
+  ...
+13/13 checks passed
+```
 
 ### 3. Run it
 
@@ -284,6 +336,18 @@ frontend/src/
 
 **Routes:** `/` landing · `/network` explorer · `/route` planner · `/disruptions` simulator ·
 `/shipments` and `/shipments/:ref` · `/insights` · `/model` · 404.
+
+### Lanes worth trying
+
+The route planner offers these as presets, because the interesting ones are not guessable from a
+list of 85 ports:
+
+| Lane | What it shows |
+|---|---|
+| **Nhava Sheva → Rotterdam** | The Suez story. One direct mainline at $1,589 in 15.1 days; close the canal and the Cape-routed service takes over at $2,199 in 23.9 days. |
+| **Haiphong → Gdansk** | Only five routes exist, and **every one** passes through Hamburg, Singapore and Tanger Med. Three genuine single points of failure. |
+| **Shanghai → Duisburg** | Sea, China–Europe rail and air all compete — flip the priority control and the winner changes. |
+| **Santos → Busan** | No direct service at all: four legs either around the Cape or across a US rail landbridge. |
 
 ### When the database is unreachable
 

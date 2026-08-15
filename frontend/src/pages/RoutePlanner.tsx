@@ -12,6 +12,34 @@ import type { RoutePriority, RouteOption, TransportMode } from '../lib/types'
 
 const ALL_MODES: TransportMode[] = ['SEA', 'AIR', 'RAIL', 'INLAND']
 
+/** Lanes chosen because each one shows something different. */
+const EXAMPLE_LANES = [
+  {
+    label: 'Nhava Sheva → Rotterdam',
+    origin: 'INNSA',
+    destination: 'NLRTM',
+    why: 'The Suez lane: a direct mainline against a Cape-routed alternative',
+  },
+  {
+    label: 'Haiphong → Gdansk',
+    origin: 'VNHPH',
+    destination: 'PLGDN',
+    why: 'Only five routes exist, and every one passes through the same three hubs',
+  },
+  {
+    label: 'Shanghai → Duisburg',
+    origin: 'CNSHA',
+    destination: 'RLDUI',
+    why: 'Sea, rail and air all compete on this one',
+  },
+  {
+    label: 'Santos → Busan',
+    origin: 'BRSSZ',
+    destination: 'KRPUS',
+    why: 'A long haul with no direct service at all',
+  },
+]
+
 const PRIORITIES: { value: RoutePriority; label: string; hint: string }[] = [
   { value: 'balanced', label: 'Balanced', hint: 'A sensible compromise across all four' },
   { value: 'cost', label: 'Cheapest', hint: 'Lowest cost per TEU' },
@@ -89,6 +117,29 @@ export default function RoutePlanner() {
             runSearch()
           }}
         >
+          {/* Somewhere to start. A planner knows which lane they care about; a
+              reviewer opening this cold does not, and the lanes worth seeing
+              first are not guessable from a list of 85 ports. */}
+          <div>
+            <span className="label-caps mb-1.5 block">Try a lane</span>
+            <div className="flex flex-wrap gap-1.5">
+              {EXAMPLE_LANES.map((lane) => (
+                <button
+                  key={`${lane.origin}-${lane.destination}`}
+                  type="button"
+                  title={lane.why}
+                  onClick={() => {
+                    setOrigin(lane.origin)
+                    setDestination(lane.destination)
+                  }}
+                  className="rounded-full border border-fog px-2.5 py-1 text-[11px] text-muted transition-colors hover:border-beacon/50 hover:text-beacon"
+                >
+                  {lane.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <Field label="Origin">
             <HubPicker value={origin} onChange={setOrigin} hubs={hubs} exclude={destination} />
           </Field>
