@@ -98,6 +98,14 @@ ORDER BY leg.capacity_teu DESC
 LIMIT $limit
 """
 
+# Cheap existence check, so a typo in a hub code produces a 404 that names the
+# offending code rather than an empty route list the user has to interpret.
+HUBS_EXIST = """
+UNWIND $codes AS code
+MATCH (hub:Hub {code: code})
+RETURN collect(hub.code) AS found
+"""
+
 LIST_REGIONS = """
 MATCH (region:Region)<-[:LOCATED_IN]-(hub:Hub)
 RETURN region.code AS code, region.name AS name, count(hub) AS hubs
