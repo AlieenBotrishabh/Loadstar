@@ -295,10 +295,17 @@ class Network:
                 if allowed_modes is not None and leg["mode"] not in allowed_modes:
                     continue
                 nxt = leg["to"]
-                touched = [nxt, *leg["via"]]
-                if require_reefer and not all(self.hubs[c]["reefer"] for c in touched):
+                # Capability is only required where the box is actually handled.
+                # A canal transit lifts nothing, and `via` waypoints are sailed
+                # past rather than called at, so neither needs reefer plugs or
+                # hazmat clearance. This mirrors the predicate in the Cypher
+                # route search, so planned routes agree with what the app finds.
+                handled = self.hubs[nxt]
+                if handled["type"] == "CANAL":
+                    pass
+                elif require_reefer and not handled["reefer"]:
                     continue
-                if require_hazmat and not all(self.hubs[c]["hazmat_cleared"] for c in touched):
+                elif require_hazmat and not handled["hazmat_cleared"]:
                     continue
 
                 candidate = score + leg[weight]
