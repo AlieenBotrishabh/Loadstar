@@ -10,9 +10,9 @@ official Neo4j Python driver.
 
 | | |
 |---|---|
-| **Live demo** | **https://loadstar-nine.vercel.app** |
-| **API docs** | _(add the Render URL)_ `/docs` |
-| **Screen recording** | _(add the link)_ |
+| **Live demo** | https://loadstar-nine.vercel.app/ |
+| **API docs** | https://loadstar-inza.onrender.com/docs |
+| **Screen recording** | https://drive.google.com/file/d/1nYCOtmzfylu_CIulLWKuZKfK4kcsmTop/view?usp=sharing |
 | **Stack** | React + TypeScript · FastAPI + Python 3.12 · CognoDB (Bolt 5.x) |
 
 ---
@@ -392,7 +392,17 @@ blocked hub (EGSUZ); turn off 'avoid disrupted hubs' to see it anyway."*
 
 ## Screenshots
 
-_(add screenshots of the landing page, route planner, disruption simulator and data model page)_
+
+<img width="959" height="439" alt="Screenshot 2026-08-15 201859" src="https://github.com/user-attachments/assets/bac55c31-a704-4d97-b386-713b789de6cd" />
+<img width="976" height="851" alt="Screenshot 2026-08-15 202741" src="https://github.com/user-attachments/assets/783971cd-c8f2-45c3-bf44-52aed8a860a8" />
+<img width="959" height="439" alt="Screenshot 2026-08-15 202940" src="https://github.com/user-attachments/assets/1b32c4bb-6ca6-4696-89da-315cf5b5b2bb" />
+<img width="959" height="436" alt="Screenshot 2026-08-15 202859" src="https://github.com/user-attachments/assets/06e83221-b1cb-4932-ae58-398f10c22f88" />
+<img width="959" height="438" alt="Screenshot 2026-08-15 201751" src="https://github.com/user-attachments/assets/2e643671-0b5e-470f-902b-4f2fa00c9ef2" />
+<img width="959" height="437" alt="Screenshot 2026-08-15 202652" src="https://github.com/user-attachments/assets/89ce08de-2bf4-4e66-b0b5-932529b0c449" />
+<img width="959" height="436" alt="Screenshot 2026-08-15 202833" src="https://github.com/user-attachments/assets/59f9d7db-1aea-42d3-947c-ec4fc7941855" />
+
+
+
 
 ---
 
