@@ -33,7 +33,19 @@ def blocked_hub_codes(graph: GraphConnection, min_impact: int = DEFAULT_BLOCK_TH
     return sorted(rows[0]["codes"]) if rows else []
 
 
-def search_routes(graph: GraphConnection, request: RouteRequest) -> RouteSearchResponse:
+def search_routes(
+    graph: GraphConnection,
+    request: RouteRequest,
+    *,
+    diagnose_empty: bool = True,
+) -> RouteSearchResponse:
+    """Rank the ways to move a container from one hub to another.
+
+    `diagnose_empty` guards the self-call. When a search finds nothing, this
+    re-runs itself with constraints relaxed to work out which one is binding —
+    and those probe runs must not diagnose their own emptiness, or a genuinely
+    unconnected pair would recurse until the stack gave out.
+    """
     if request.origin == request.destination:
         raise InvalidRequest("Origin and destination are the same hub.")
 
@@ -75,7 +87,9 @@ def search_routes(graph: GraphConnection, request: RouteRequest) -> RouteSearchR
         max_hops=request.max_hops,
         blocked_hubs=blocked,
         options=options,
-        suggestion=None if options else _diagnose_empty(graph, request, blocked),
+        suggestion=(
+            None if options or not diagnose_empty else _diagnose_empty(graph, request, blocked)
+        ),
     )
 
 
@@ -239,7 +253,7 @@ def _diagnose_empty(graph: GraphConnection, request: RouteRequest, blocked: list
             "limit": 1,
         }
     )
-    if not search_routes(graph, unconstrained).options:
+    if not search_routes(graph, unconstrained, diagnose_empty=False).options:
         return (
             f"No route exists between {request.origin} and {request.destination} "
             f"within four legs, whatever the constraints. These hubs are not connected "
@@ -250,7 +264,7 @@ def _diagnose_empty(graph: GraphConnection, request: RouteRequest, blocked: list
         without_blocks = request.model_copy(
             update={"avoid_hubs": [], "avoid_disrupted": False, "limit": 1}
         )
-        if search_routes(graph, without_blocks).options:
+        if search_routes(graph, without_blocks, diagnose_empty=False).options:
             return (
                 f"Every route passes through a hub that is currently blocked "
                 f"({', '.join(blocked[:4])}{'...' if len(blocked) > 4 else ''}). "
@@ -259,7 +273,7 @@ def _diagnose_empty(graph: GraphConnection, request: RouteRequest, blocked: list
 
     if request.max_hops < 4:
         deeper = request.model_copy(update={"max_hops": 4, "limit": 1})
-        if search_routes(graph, deeper).options:
+        if search_routes(graph, deeper, diagnose_empty=False).options:
             return (
                 f"No route within {request.max_hops} "
                 f"{'leg' if request.max_hops == 1 else 'legs'}. Raising the limit to 4 finds one."
@@ -267,7 +281,7 @@ def _diagnose_empty(graph: GraphConnection, request: RouteRequest, blocked: list
 
     if set(request.modes) != set(ALL_MODES):
         all_modes = request.model_copy(update={"modes": list(ALL_MODES), "limit": 1})
-        if search_routes(graph, all_modes).options:
+        if search_routes(graph, all_modes, diagnose_empty=False).options:
             return "No route using only the selected modes. Allowing air or rail opens one up."
 
     if request.teu > 1:

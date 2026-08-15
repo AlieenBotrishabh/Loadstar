@@ -342,6 +342,14 @@ def build_shipments(
         commodity = rng.choice(commodities)
         priority = rng.choice(SHIPMENT_PRIORITIES)
 
+        # The route search checks capability at every hub it *moves to*, which
+        # never includes the origin. Reject an impossible booking here instead:
+        # nobody plugs a reefer box in at a terminal with no reefer plugs.
+        if commodity["reefer"] and not origin["reefer"]:
+            continue
+        if commodity["hazmat"] and not origin["hazmat_cleared"]:
+            continue
+
         # Only time-critical cargo justifies air freight's cost and emissions.
         allowed_modes = {"SEA", "RAIL", "INLAND"}
         if priority == "CRITICAL":
