@@ -1,0 +1,147 @@
+[
+  {
+    "id": "DSR-SUEZ-BLOCK",
+    "name": "Suez Canal transit halt",
+    "type": "CLOSURE",
+    "severity": 5,
+    "starts_on": "2026-08-09",
+    "ends_on": "2026-08-27",
+    "headline": "Grounded 24,000 TEU vessel blocks the southbound channel",
+    "note": "All Asia-Europe transits are held. Vessels already south of Suez are rerouting via the Cape of Good Hope, adding roughly ten days and a full bunker leg.",
+    "affects": [
+      { "hub": "EGSUZ", "impact_pct": 100 },
+      { "hub": "EGPSD", "impact_pct": 60 }
+    ]
+  },
+  {
+    "id": "DSR-PANAMA-DRAFT",
+    "name": "Panama Canal draught restriction",
+    "type": "DROUGHT",
+    "severity": 3,
+    "starts_on": "2026-06-01",
+    "ends_on": "2026-11-30",
+    "headline": "Gatun Lake levels cut daily transit slots by a third",
+    "note": "Neopanamax slots are auctioned at a premium. Deep-draught vessels are lightering or routing via Suez instead.",
+    "affects": [
+      { "hub": "PACOL", "impact_pct": 55 },
+      { "hub": "PABLB", "impact_pct": 30 }
+    ]
+  },
+  {
+    "id": "DSR-REDSEA-RISK",
+    "name": "Red Sea security advisory",
+    "type": "SECURITY",
+    "severity": 4,
+    "starts_on": "2026-05-14",
+    "ends_on": "2026-12-31",
+    "headline": "War-risk premiums triple on Bab el-Mandeb transits",
+    "note": "Several carriers have suspended Red Sea calls entirely. Cargo is being transhipped at Salalah and moved overland or around the Cape.",
+    "affects": [
+      { "hub": "SAJED", "impact_pct": 70 },
+      { "hub": "DJJIB", "impact_pct": 65 },
+      { "hub": "EGSUZ", "impact_pct": 35 }
+    ]
+  },
+  {
+    "id": "DSR-USWC-LABOUR",
+    "name": "US West Coast labour action",
+    "type": "STRIKE",
+    "severity": 4,
+    "starts_on": "2026-08-24",
+    "ends_on": "2026-09-07",
+    "headline": "Terminal operators face a coordinated 14-day work stoppage",
+    "note": "Gate hours are cut to a single shift. Importers are diverting to Gulf and East Coast gateways via Panama.",
+    "affects": [
+      { "hub": "USLAX", "impact_pct": 80 },
+      { "hub": "USLGB", "impact_pct": 80 },
+      { "hub": "USOAK", "impact_pct": 50 },
+      { "hub": "USSEA", "impact_pct": 45 }
+    ]
+  },
+  {
+    "id": "DSR-EASIA-TYPHOON",
+    "name": "Typhoon closure, East China Sea",
+    "type": "WEATHER",
+    "severity": 3,
+    "starts_on": "2026-07-19",
+    "ends_on": "2026-07-24",
+    "headline": "Category 4 system closes Yangtze delta terminals for five days",
+    "note": "Berths reopened with a 60,000 TEU backlog. Schedule recovery took a further three weeks.",
+    "affects": [
+      { "hub": "CNSHA", "impact_pct": 70 },
+      { "hub": "CNNGB", "impact_pct": 65 },
+      { "hub": "KRPUS", "impact_pct": 20 }
+    ]
+  },
+  {
+    "id": "DSR-DOSTYK-BACKLOG",
+    "name": "Dostyk border gauge-change backlog",
+    "type": "CONGESTION",
+    "severity": 3,
+    "starts_on": "2026-08-01",
+    "ends_on": "2026-09-15",
+    "headline": "Bogie-exchange capacity halves at the Kazakh border crossing",
+    "note": "China-Europe rail dwell has climbed from two days to eleven. Shippers with deadlines are falling back to sea-air via the Gulf.",
+    "affects": [
+      { "hub": "RLDOS", "impact_pct": 70 },
+      { "hub": "RLCQD", "impact_pct": 30 }
+    ]
+  },
+  {
+    "id": "DSR-NEUR-RAIL",
+    "name": "North European rail strike",
+    "type": "STRIKE",
+    "severity": 2,
+    "starts_on": "2026-08-12",
+    "ends_on": "2026-08-19",
+    "headline": "Intermodal operators halt for a week across the Rhine corridor",
+    "note": "Hinterland boxes are moving by barge and road at roughly triple the cost per TEU.",
+    "affects": [
+      { "hub": "RLDUI", "impact_pct": 60 },
+      { "hub": "RLMAL", "impact_pct": 50 },
+      { "hub": "RLVEN", "impact_pct": 40 }
+    ]
+  },
+  {
+    "id": "DSR-SIN-CONGEST",
+    "name": "Singapore berth congestion",
+    "type": "CONGESTION",
+    "severity": 2,
+    "starts_on": "2026-08-05",
+    "ends_on": "2026-08-30",
+    "headline": "Cape-routed omissions push berth waiting time to four days",
+    "note": "Knock-on effect of the Red Sea diversions: vessels are arriving off-window and losing their slots.",
+    "affects": [
+      { "hub": "SGSIN", "impact_pct": 40 },
+      { "hub": "MYPKG", "impact_pct": 25 }
+    ]
+  },
+  {
+    "id": "DSR-CAPE-STORM",
+    "name": "Cape storm surge",
+    "type": "WEATHER",
+    "severity": 3,
+    "starts_on": "2026-08-14",
+    "ends_on": "2026-08-21",
+    "headline": "Gale-force winds suspend crane operations at the Cape",
+    "note": "Badly timed: the Cape route is carrying diverted Suez volume, so there is no slack in the alternative.",
+    "affects": [
+      { "hub": "ZACPT", "impact_pct": 60 },
+      { "hub": "ZADUR", "impact_pct": 35 }
+    ]
+  },
+  {
+    "id": "DSR-TERMINAL-CYBER",
+    "name": "Terminal operating system outage",
+    "type": "CYBER",
+    "severity": 4,
+    "starts_on": "2026-08-15",
+    "ends_on": "2026-08-22",
+    "headline": "Ransomware takes the gate and yard systems offline",
+    "note": "Manual tallying only. Truck turn times have gone from 40 minutes to over four hours.",
+    "affects": [
+      { "hub": "CNSZX", "impact_pct": 55 },
+      { "hub": "HKHKG", "impact_pct": 20 }
+    ]
+  }
+]

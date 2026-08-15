@@ -1,0 +1,22 @@
+[
+  { "sku": "CMD-ELEC-01", "name": "Consumer electronics", "category": "Electronics", "reefer": false, "hazmat": false, "value_per_teu_usd": 285000, "shelf_life_days": null },
+  { "sku": "CMD-ELEC-02", "name": "Semiconductor wafers", "category": "Electronics", "reefer": false, "hazmat": false, "value_per_teu_usd": 940000, "shelf_life_days": null },
+  { "sku": "CMD-ELEC-03", "name": "Lithium battery packs", "category": "Electronics", "reefer": false, "hazmat": true, "value_per_teu_usd": 210000, "shelf_life_days": null },
+  { "sku": "CMD-PHRM-01", "name": "Vaccines (2-8C)", "category": "Pharmaceuticals", "reefer": true, "hazmat": false, "value_per_teu_usd": 1250000, "shelf_life_days": 45 },
+  { "sku": "CMD-PHRM-02", "name": "Generic medicines", "category": "Pharmaceuticals", "reefer": false, "hazmat": false, "value_per_teu_usd": 420000, "shelf_life_days": 540 },
+  { "sku": "CMD-PHRM-03", "name": "Diagnostic reagents", "category": "Pharmaceuticals", "reefer": true, "hazmat": true, "value_per_teu_usd": 680000, "shelf_life_days": 120 },
+  { "sku": "CMD-FOOD-01", "name": "Frozen seafood", "category": "Perishables", "reefer": true, "hazmat": false, "value_per_teu_usd": 92000, "shelf_life_days": 180 },
+  { "sku": "CMD-FOOD-02", "name": "Table grapes", "category": "Perishables", "reefer": true, "hazmat": false, "value_per_teu_usd": 48000, "shelf_life_days": 35 },
+  { "sku": "CMD-FOOD-03", "name": "Cut flowers", "category": "Perishables", "reefer": true, "hazmat": false, "value_per_teu_usd": 61000, "shelf_life_days": 9 },
+  { "sku": "CMD-FOOD-04", "name": "Coffee beans", "category": "Agricultural", "reefer": false, "hazmat": false, "value_per_teu_usd": 74000, "shelf_life_days": 365 },
+  { "sku": "CMD-FOOD-05", "name": "Basmati rice", "category": "Agricultural", "reefer": false, "hazmat": false, "value_per_teu_usd": 31000, "shelf_life_days": 720 },
+  { "sku": "CMD-AUTO-01", "name": "Automotive components", "category": "Automotive", "reefer": false, "hazmat": false, "value_per_teu_usd": 165000, "shelf_life_days": null },
+  { "sku": "CMD-AUTO-02", "name": "EV drive units", "category": "Automotive", "reefer": false, "hazmat": false, "value_per_teu_usd": 340000, "shelf_life_days": null },
+  { "sku": "CMD-CHEM-01", "name": "Industrial solvents", "category": "Chemicals", "reefer": false, "hazmat": true, "value_per_teu_usd": 88000, "shelf_life_days": null },
+  { "sku": "CMD-CHEM-02", "name": "Agricultural fertiliser", "category": "Chemicals", "reefer": false, "hazmat": true, "value_per_teu_usd": 42000, "shelf_life_days": null },
+  { "sku": "CMD-TEXT-01", "name": "Apparel and textiles", "category": "Textiles", "reefer": false, "hazmat": false, "value_per_teu_usd": 96000, "shelf_life_days": null },
+  { "sku": "CMD-TEXT-02", "name": "Technical fabrics", "category": "Textiles", "reefer": false, "hazmat": false, "value_per_teu_usd": 118000, "shelf_life_days": null },
+  { "sku": "CMD-MACH-01", "name": "Machine tools", "category": "Machinery", "reefer": false, "hazmat": false, "value_per_teu_usd": 275000, "shelf_life_days": null },
+  { "sku": "CMD-MACH-02", "name": "Wind turbine parts", "category": "Machinery", "reefer": false, "hazmat": false, "value_per_teu_usd": 390000, "shelf_life_days": null },
+  { "sku": "CMD-HOME-01", "name": "Furniture and homeware", "category": "Consumer goods", "reefer": false, "hazmat": false, "value_per_teu_usd": 54000, "shelf_life_days": null }
+]

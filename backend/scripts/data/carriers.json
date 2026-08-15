@@ -1,0 +1,17 @@
+[
+  { "code": "NDL", "name": "Nordline Container Lines", "mode": "SEA", "hq_country": "Denmark", "reliability": 0.93, "founded": 1974 },
+  { "code": "MRD", "name": "Meridian Shipping", "mode": "SEA", "hq_country": "Switzerland", "reliability": 0.9, "founded": 1981 },
+  { "code": "ORT", "name": "Orientis Lines", "mode": "SEA", "hq_country": "Singapore", "reliability": 0.88, "founded": 1993 },
+  { "code": "BLH", "name": "Bluehorn Maritime", "mode": "SEA", "hq_country": "Germany", "reliability": 0.86, "founded": 1969 },
+  { "code": "PCF", "name": "Pacifica Container", "mode": "SEA", "hq_country": "South Korea", "reliability": 0.84, "founded": 1988 },
+  { "code": "SHL", "name": "Sahara Link Shipping", "mode": "SEA", "hq_country": "United Arab Emirates", "reliability": 0.82, "founded": 2004 },
+  { "code": "AUS", "name": "Australis Ocean", "mode": "SEA", "hq_country": "Australia", "reliability": 0.87, "founded": 1997 },
+  { "code": "ANC", "name": "Andean Coastal Lines", "mode": "SEA", "hq_country": "Chile", "reliability": 0.79, "founded": 2011 },
+  { "code": "SKB", "name": "Skybridge Air Cargo", "mode": "AIR", "hq_country": "Netherlands", "reliability": 0.96, "founded": 2002 },
+  { "code": "AFG", "name": "Aerofreight Global", "mode": "AIR", "hq_country": "United States", "reliability": 0.95, "founded": 1985 },
+  { "code": "FAL", "name": "Falcon Air Logistics", "mode": "AIR", "hq_country": "United Arab Emirates", "reliability": 0.94, "founded": 2008 },
+  { "code": "IRP", "name": "Ironpath Rail", "mode": "RAIL", "hq_country": "Kazakhstan", "reliability": 0.85, "founded": 2014 },
+  { "code": "STW", "name": "Steppeway Rail Express", "mode": "RAIL", "hq_country": "China", "reliability": 0.88, "founded": 2016 },
+  { "code": "RHL", "name": "Rhinelink Intermodal", "mode": "INLAND", "hq_country": "Germany", "reliability": 0.95, "founded": 1999 },
+  { "code": "HRT", "name": "Heartland Intermodal", "mode": "INLAND", "hq_country": "United States", "reliability": 0.92, "founded": 1991 }
+]

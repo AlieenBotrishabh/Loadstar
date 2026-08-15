@@ -223,10 +223,22 @@ class GraphConnection:
 
     def write(self, query: str, parameters: dict[str, Any] | None = None) -> dict[str, Any]:
         """Run a write query and return the counters, for the seed script."""
+        return self._write(query, parameters, _summarise)
+
+    def write_rows(self, query: str, parameters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+        """Run a write query that also returns rows, e.g. batched deletes."""
+        return self._write(query, parameters, lambda result: [r.data() for r in result])
+
+    def _write(
+        self,
+        query: str,
+        parameters: dict[str, Any] | None,
+        handler: Any,
+    ) -> Any:
         params = parameters or {}
         with self.session(readonly=False) as session:
             try:
-                return session.execute_write(lambda tx: _summarise(tx.run(query, params)))
+                return session.execute_write(lambda tx: handler(tx.run(query, params)))
             except CONNECTION_FAILURES as exc:
                 self.close()
                 raise DatabaseUnavailable(
