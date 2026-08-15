@@ -112,12 +112,18 @@ SET c.name = row.name,
 # LEG is modelled as a relationship rather than a node. That is the whole reason
 # `-[:LEG*1..4]->` works: reifying a leg into a node would double the hop count
 # and make every route query twice as deep for no modelling gain.
+#
+# The MERGE key is the service code rather than (mode, carrier), because two
+# services can legitimately connect the same pair of hubs by different water —
+# a Suez-routed and a Cape-routed Nhava Sheva to Rotterdam sailing are separate
+# products with separate prices, and the graph has to hold both.
 MERGE_LEGS = """
 UNWIND $rows AS row
 MATCH (origin:Hub {code: row.from})
 MATCH (destination:Hub {code: row.to})
-MERGE (origin)-[leg:LEG {mode: row.mode, carrier: row.carrier}]->(destination)
-SET leg.service = row.service,
+MERGE (origin)-[leg:LEG {service: row.service}]->(destination)
+SET leg.mode = row.mode,
+    leg.carrier = row.carrier,
     leg.service_kind = row.service_kind,
     leg.corridor = row.corridor,
     leg.via = row.via,
@@ -157,16 +163,27 @@ MERGE (s)-[:ORIGIN]->(origin)
 MERGE (s)-[:DESTINATION]->(destination)
 MERGE (s)-[:CONTAINS {teu: row.teu}]->(commodity)
 MERGE (customer)-[:BOOKED]->(s)
-WITH s, row
-UNWIND range(0, size(row.route) - 1) AS position
-MATCH (hop:Hub {code: row.route[position]})
-MERGE (s)-[via:ROUTED_VIA]->(hop)
-SET via.sequence = position, via.transits_only = false
-WITH s, row
-UNWIND row.transits AS transit_code
-MATCH (chokepoint:Hub {code: transit_code})
-MERGE (s)-[passes:ROUTED_VIA]->(chokepoint)
-ON CREATE SET passes.sequence = -1, passes.transits_only = true
+"""
+
+# The itinerary is loaded separately, from rows already flattened in Python.
+#
+# The first version of this did both UNWINDs inside the shipment query - once
+# over the route positions and again over the transit waypoints. Those two
+# UNWINDs multiply: every transit MERGE re-ran once per route position, so a
+# 250-shipment batch expanded into tens of thousands of redundant write
+# operations. The c0 instance did not error on it, it silently dropped the tail
+# of the batch, which is a far worse failure than a crash - the load "succeeded"
+# and quietly lost 30 shipments.
+#
+# Flattening the stops in Python first means one row in, one relationship out,
+# and no cartesian product at all.
+MERGE_SHIPMENT_STOPS = """
+UNWIND $rows AS row
+MATCH (s:Shipment {ref: row.ref})
+MATCH (hub:Hub {code: row.code})
+MERGE (s)-[stop:ROUTED_VIA]->(hub)
+SET stop.sequence = row.sequence,
+    stop.transits_only = row.transits_only
 """
 
 MERGE_DISRUPTIONS = """
@@ -210,6 +227,32 @@ RETURN count(*) AS deleted
 
 def chunk(rows: list[dict[str, Any]], size: int = BATCH_SIZE) -> list[list[dict[str, Any]]]:
     return [rows[i : i + size] for i in range(0, len(rows), size)]
+
+
+def shipment_stop_rows(shipments: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Flatten every shipment's itinerary into one row per stop.
+
+    Route stops carry their position; transit waypoints - the chokepoints a
+    service passes without calling - carry sequence -1 and are marked so the
+    itinerary and the exposure list stay distinguishable. The two sets never
+    overlap: the generator subtracts the route from the transits.
+    """
+    rows: list[dict[str, Any]] = []
+    for shipment in shipments:
+        for position, code in enumerate(shipment["route"]):
+            rows.append(
+                {
+                    "ref": shipment["ref"],
+                    "code": code,
+                    "sequence": position,
+                    "transits_only": False,
+                }
+            )
+        for code in shipment["transits"]:
+            rows.append(
+                {"ref": shipment["ref"], "code": code, "sequence": -1, "transits_only": True}
+            )
+    return rows
 
 
 def apply_schema(graph: GraphConnection, statements: list[str], label: str) -> None:
@@ -256,6 +299,50 @@ def reset_graph(graph: GraphConnection) -> None:
             break
         print(f"  deleted {total} nodes", end="\r")
     print(f"  deleted {total} nodes" + " " * 20)
+
+
+def verify_counts(graph: GraphConnection, data: dict[str, Any]) -> bool:
+    """Check the graph actually holds what was sent to it.
+
+    Worth the extra queries: a batch that is too large does not always fail
+    loudly. An earlier version of the shipment query quietly lost the tail of a
+    batch and reported success, so the loader now confirms its own work rather
+    than trusting that no exception meant no data loss.
+    """
+    expected = {
+        "Hub": len(data["hubs"]),
+        "Carrier": len(data["carriers"]),
+        "Commodity": len(data["commodities"]),
+        "Customer": len(data["customers"]),
+        "Shipment": len(data["shipments"]),
+        "Disruption": len(data["disruptions"]),
+        "Region": len(data["regions"]),
+    }
+    actual = {row["label"]: row["total"] for row in graph.read(COUNT_NODES)}
+
+    legs = graph.read(COUNT_RELATIONSHIPS)
+    actual_legs = next((row["total"] for row in legs if row["type"] == "LEG"), 0)
+    actual_stops = next((row["total"] for row in legs if row["type"] == "ROUTED_VIA"), 0)
+    expected_legs = len(data["legs"])
+    expected_stops = len(shipment_stop_rows(data["shipments"]))
+
+    problems: list[str] = []
+    for label, count in expected.items():
+        if actual.get(label, 0) != count:
+            problems.append(f"{label}: expected {count}, found {actual.get(label, 0)}")
+    if actual_legs != expected_legs:
+        problems.append(f"LEG: expected {expected_legs}, found {actual_legs}")
+    if actual_stops != expected_stops:
+        problems.append(f"ROUTED_VIA: expected {expected_stops}, found {actual_stops}")
+
+    print("\nVerifying the load...")
+    if problems:
+        for problem in problems:
+            print(f"  ! {problem}")
+        return False
+
+    print("  every node and relationship the dataset defines is present")
+    return True
 
 
 def print_summary(graph: GraphConnection) -> None:
@@ -321,8 +408,20 @@ def main() -> int:
         load_collection(graph, MERGE_LEGS, data["legs"], "legs")
         load_collection(graph, MERGE_DISRUPTIONS, data["disruptions"], "disruptions")
         load_collection(graph, MERGE_SHIPMENTS, data["shipments"], "shipments")
+        load_collection(
+            graph, MERGE_SHIPMENT_STOPS, shipment_stop_rows(data["shipments"]), "itineraries"
+        )
 
         print_summary(graph)
+
+        if not verify_counts(graph, data):
+            print(
+                "\nThe load finished but the graph does not hold everything it should.\n"
+                "Re-run with --reset; if it persists, lower BATCH_SIZE in this script.",
+                file=sys.stderr,
+            )
+            return 5
+
         print("\nDone. The graph is ready.")
         return 0
     except LoadstarError as exc:

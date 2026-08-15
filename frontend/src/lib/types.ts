@@ -153,8 +153,26 @@ export interface RouteLeg {
   reliability: number
 }
 
+/**
+ * A waypoint on a route — deliberately narrower than `HubSummary`.
+ *
+ * A search returns up to eight options of up to five hubs each; repeating every
+ * port's capacity, equipment and disruption list forty times would bloat the
+ * payload for fields the itinerary never renders.
+ */
+export interface RouteHub {
+  code: string
+  name: string
+  city: string
+  country: string
+  region: string
+  type: HubType
+  lat: number
+  lon: number
+}
+
 export interface RouteOption {
-  hubs: HubSummary[]
+  hubs: RouteHub[]
   legs: RouteLeg[]
   hops: number
   cost_usd_per_teu: number

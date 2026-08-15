@@ -42,9 +42,6 @@ def route_row() -> dict[str, Any]:
                 "type": "SEAPORT",
                 "lat": 18.95,
                 "lon": 72.95,
-                "reefer": True,
-                "hazmat_cleared": True,
-                "capacity_teu_week": 125000,
             },
             {
                 "code": "NLRTM",
@@ -55,9 +52,6 @@ def route_row() -> dict[str, Any]:
                 "type": "SEAPORT",
                 "lat": 51.95,
                 "lon": 4.14,
-                "reefer": True,
-                "hazmat_cleared": True,
-                "capacity_teu_week": 290000,
             },
         ],
         "legs": [

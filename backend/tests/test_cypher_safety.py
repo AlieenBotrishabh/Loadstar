@@ -53,9 +53,35 @@ def test_variable_length_bounds_are_literal(module_name: str, name: str, query: 
 
     assert "*1..$" not in query, f"{module_name}.{name} interpolates a hop bound"
     if re.search(r"\[\w*:LEG\*", query):
-        assert re.search(r"\[\w*:LEG\*\d+\.\.\d+\]", query), (
+        assert re.search(r"\[:LEG\*\d+\.\.\d+\]", query), (
             f"{module_name}.{name} has a variable-length LEG pattern without literal bounds"
         )
+
+
+@pytest.mark.parametrize("module_name,name,query", ALL_QUERIES)
+def test_variable_length_patterns_bind_no_relationship_variable(
+    module_name: str, name: str, query: str
+):
+    """`-[legs:LEG*1..4]->` is a Neo4j-ism that CognoDB rejects.
+
+    Binding a variable to a variable-length pattern gives you a Path there, not
+    a list, and every list function applied to it fails at runtime with
+    "requires list, got *types.Path". The portable form takes the lists off the
+    path explicitly with nodes() and relationships(), which works on both.
+
+    This is asserted rather than remembered because the Neo4j spelling is the
+    one every example online uses, and it fails only against a live instance.
+    """
+    offenders = re.findall(r"\[(\w+):LEG\*\d+\.\.\d+\]", query)
+    assert not offenders, (
+        f"{module_name}.{name} binds {offenders} to a variable-length pattern; "
+        f"use relationships(path) instead"
+    )
+
+
+def test_route_search_takes_its_lists_off_the_path():
+    assert "relationships(path) AS legs" in routing.SEARCH_ROUTES
+    assert "nodes(path) AS route_hubs" in routing.SEARCH_ROUTES
 
 
 def test_route_search_applies_the_hop_limit_as_a_parameter():

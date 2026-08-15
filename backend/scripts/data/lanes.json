@@ -230,5 +230,16 @@
   { "from": "CNSZX", "to": "USSAV", "mode": "SEA", "corridor": "Asia-USEC mainline", "service": "mainline", "via": ["PABLB", "PACOL"] },
   { "from": "KRPUS", "to": "USNYC", "mode": "SEA", "corridor": "Asia-USEC mainline", "service": "mainline", "via": ["PABLB", "PACOL"] },
   { "from": "SGSIN", "to": "USNYC", "mode": "SEA", "corridor": "Asia-USEC mainline", "service": "mainline", "via": ["DJJIB", "EGSUZ", "EGPSD", "MAPTM"] },
-  { "from": "USLGB", "to": "USNYC", "mode": "SEA", "corridor": "US intercoastal", "service": "mainline", "via": ["PABLB", "PACOL"] }
+  { "from": "USLGB", "to": "USNYC", "mode": "SEA", "corridor": "US intercoastal", "service": "mainline", "via": ["PABLB", "PACOL"] },
+
+  { "from": "INNSA", "to": "NLRTM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "INNSA", "to": "DEHAM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "INMUN", "to": "NLRTM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "LKCMB", "to": "NLRTM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "SGSIN", "to": "NLRTM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "SGSIN", "to": "DEHAM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "CNSHA", "to": "NLRTM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["SGSIN", "ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "CNSHA", "to": "GBFXT", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["SGSIN", "ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "CNNGB", "to": "NLRTM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["SGSIN", "ZADUR", "ZACPT", "MAPTM"] },
+  { "from": "AEJEA", "to": "NLRTM", "mode": "SEA", "corridor": "Cape routing", "service": "mainline", "via": ["OMSLL", "ZADUR", "ZACPT", "MAPTM"] }
 ]

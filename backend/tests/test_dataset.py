@@ -39,9 +39,42 @@ def test_every_lane_references_a_real_hub(data):
 
 
 def test_legs_exist_in_both_directions(data):
-    pairs = {(leg["from"], leg["to"], leg["mode"]) for leg in data["legs"]}
-    for origin, destination, mode in pairs:
-        assert (destination, origin, mode) in pairs, f"{origin}->{destination} is one-way"
+    pairs = {(leg["from"], leg["to"], leg["mode"], leg["corridor"]) for leg in data["legs"]}
+    for origin, destination, mode, corridor in pairs:
+        assert (destination, origin, mode, corridor) in pairs, (
+            f"{origin}->{destination} on {corridor} is one-way"
+        )
+
+
+def test_service_codes_are_unique(data):
+    """The loader MERGEs legs on the service code, so a collision loses a leg.
+
+    This is load-bearing rather than cosmetic: two services can connect the
+    same pair of hubs by different water, and the service code is the only
+    thing that keeps them apart in the graph.
+    """
+    codes = [leg["service"] for leg in data["legs"]]
+    assert len(set(codes)) == len(codes), "duplicate service codes would overwrite each other"
+
+
+def test_suez_and_cape_services_coexist(data):
+    """The flagship comparison depends on both existing on the same pair.
+
+    If the Cape service is ever lost, closing the canal would report the lane
+    as cut rather than rerouted, and the demo's headline number disappears.
+    """
+    lane = [leg for leg in data["legs"] if leg["from"] == "INNSA" and leg["to"] == "NLRTM"]
+    corridors = {leg["corridor"] for leg in lane}
+    assert "India-Europe mainline" in corridors
+    assert "Cape routing" in corridors
+
+    suez = next(leg for leg in lane if "EGSUZ" in leg["via"])
+    cape = next(leg for leg in lane if "ZACPT" in leg["via"])
+    # Going the long way round must actually cost more and take longer.
+    assert cape["distance_km"] > suez["distance_km"] * 1.4
+    assert cape["transit_hours"] > suez["transit_hours"]
+    assert cape["cost_usd_per_teu"] > suez["cost_usd_per_teu"]
+    assert "EGSUZ" not in cape["via"], "the Cape service must not transit the canal"
 
 
 def test_leg_economics_are_plausible(data):

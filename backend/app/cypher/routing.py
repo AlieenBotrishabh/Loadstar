@@ -8,6 +8,28 @@ from __future__ import annotations
 MAX_SUPPORTED_HOPS = 4
 
 # ---------------------------------------------------------------------------
+# A portability note that shapes every query in this file.
+#
+# Neo4j lets you bind a variable directly to a variable-length pattern and treat
+# it as a list of relationships:
+#
+#     MATCH path = (a)-[legs:LEG*1..4]->(b)  WHERE all(leg IN legs WHERE ...)
+#
+# CognoDB does not. There, `legs` binds to a Path, and every list function
+# applied to it fails with "requires list, got *types.Path". The portable form
+# is to bind only the path and take the lists from it explicitly:
+#
+#     MATCH path = (a)-[:LEG*1..4]->(b)
+#     WITH path, nodes(path) AS route_hubs, relationships(path) AS legs
+#     WHERE all(leg IN legs WHERE ...)
+#
+# `nodes()` and `relationships()` both return real lists on both engines, so
+# this shape works everywhere and costs nothing. It also reads better: the
+# expensive path filter (`length(path) <= $max_hops`) now runs before the list
+# predicates rather than alongside them.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
 # 1. Route search
 #
 # Find every way to get a container from A to B in at most four legs, cost the
@@ -24,28 +46,29 @@ MAX_SUPPORTED_HOPS = 4
 # with an origin and destination column cannot express.
 # ---------------------------------------------------------------------------
 SEARCH_ROUTES = """
-MATCH path = (origin:Hub {code: $origin})-[legs:LEG*1..4]->(destination:Hub {code: $destination})
+MATCH path = (origin:Hub {code: $origin})-[:LEG*1..4]->(destination:Hub {code: $destination})
 WHERE length(path) <= $max_hops
-  AND none(hub IN nodes(path) WHERE hub.code IN $blocked_hubs)
+WITH path, nodes(path) AS route_hubs, relationships(path) AS legs
+WHERE none(hub IN route_hubs WHERE hub.code IN $blocked_hubs)
   AND none(leg IN legs WHERE any(waypoint IN leg.via WHERE waypoint IN $blocked_hubs))
   AND all(leg IN legs WHERE leg.mode IN $modes AND leg.capacity_teu >= $teu)
   AND ($needs_reefer = false OR
-       all(hub IN nodes(path) WHERE hub.type = 'CANAL' OR hub.reefer))
+       all(hub IN route_hubs WHERE hub.type = 'CANAL' OR hub.reefer))
   AND ($needs_hazmat = false OR
-       all(hub IN nodes(path) WHERE hub.type = 'CANAL' OR hub.hazmat_cleared))
-WITH path, legs,
+       all(hub IN route_hubs WHERE hub.type = 'CANAL' OR hub.hazmat_cleared))
+WITH route_hubs, legs,
      reduce(total = 0.0, leg IN legs | total + leg.cost_usd_per_teu) AS cost_usd_per_teu,
      reduce(total = 0.0, leg IN legs | total + leg.transit_hours) AS transit_hours,
      reduce(total = 0.0, leg IN legs | total + leg.co2_kg_per_teu) AS co2_kg_per_teu,
      reduce(total = 0.0, leg IN legs | total + leg.distance_km) AS distance_km,
      reduce(total = 1.0, leg IN legs | total * leg.reliability) AS reliability
-WITH path, legs, cost_usd_per_teu, transit_hours, co2_kg_per_teu, distance_km, reliability,
+WITH route_hubs, legs, cost_usd_per_teu, transit_hours, co2_kg_per_teu, distance_km, reliability,
        $weight_cost * (cost_usd_per_teu / 1000.0)
      + $weight_time * (transit_hours / 240.0)
      + $weight_co2 * (co2_kg_per_teu / 2000.0)
      + $weight_reliability * (1.0 - reliability) AS score
 RETURN
-  [hub IN nodes(path) | {
+  [hub IN route_hubs | {
      code: hub.code, name: hub.name, city: hub.city, country: hub.country,
      region: hub.region, type: hub.type, lat: hub.lat, lon: hub.lon
   }] AS hubs,
@@ -95,10 +118,11 @@ LIMIT $limit
 # hub listed twice on one route still counts once.
 # ---------------------------------------------------------------------------
 FIND_CHOKEPOINTS = """
-MATCH path = (origin:Hub {code: $origin})-[legs:LEG*1..4]->(destination:Hub {code: $destination})
+MATCH path = (origin:Hub {code: $origin})-[:LEG*1..4]->(destination:Hub {code: $destination})
 WHERE length(path) <= $max_hops
-  AND all(leg IN legs WHERE leg.mode IN $modes)
-WITH [hub IN nodes(path)[1..-1] | hub.code] AS calls,
+WITH nodes(path) AS route_hubs, relationships(path) AS legs
+WHERE all(leg IN legs WHERE leg.mode IN $modes)
+WITH [hub IN route_hubs[1..-1] | hub.code] AS calls,
      reduce(waypoints = [], leg IN legs | waypoints + leg.via) AS transits
 WITH [code IN calls + transits WHERE NOT code IN [$origin, $destination]] AS touched
 WITH collect(touched) AS routes
@@ -118,9 +142,10 @@ ORDER BY hub.name
 # the chokepoint list, and the way it distinguishes "one fragile lane" from
 # "no route exists".
 COUNT_ROUTES = """
-MATCH path = (origin:Hub {code: $origin})-[legs:LEG*1..4]->(destination:Hub {code: $destination})
+MATCH path = (origin:Hub {code: $origin})-[:LEG*1..4]->(destination:Hub {code: $destination})
 WHERE length(path) <= $max_hops
-  AND all(leg IN legs WHERE leg.mode IN $modes)
+WITH path, relationships(path) AS legs
+WHERE all(leg IN legs WHERE leg.mode IN $modes)
 RETURN count(path) AS total_routes, min(length(path)) AS fewest_hops
 """
 
@@ -132,10 +157,10 @@ RETURN count(path) AS total_routes, min(length(path)) AS fewest_hops
 # I actually serve out of this port" without a route search per destination.
 # ---------------------------------------------------------------------------
 REACHABLE_FROM = """
-MATCH path = (origin:Hub {code: $origin})-[legs:LEG*1..3]->(reached:Hub)
-WHERE length(path) <= $max_hops
-  AND reached.code <> $origin
-  AND all(leg IN legs WHERE leg.mode IN $modes)
+MATCH path = (origin:Hub {code: $origin})-[:LEG*1..3]->(reached:Hub)
+WHERE length(path) <= $max_hops AND reached.code <> $origin
+WITH path, reached, relationships(path) AS legs
+WHERE all(leg IN legs WHERE leg.mode IN $modes)
 WITH reached, min(length(path)) AS hops
 RETURN reached.code AS code, reached.name AS name, reached.city AS city,
        reached.country AS country, reached.region AS region, reached.type AS type,

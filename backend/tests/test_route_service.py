@@ -15,7 +15,7 @@ def make_graph(route_row, *, found_codes=("INNSA", "NLRTM"), blocked=("EGSUZ",))
         {
             "collect(hub.code) AS found": [{"found": list(found_codes)}],
             "collect(DISTINCT hub.code) AS codes": [{"codes": list(blocked)}],
-            "MATCH path = (origin:Hub {code: $origin})-[legs:LEG*1..4]": [route_row],
+            "reduce(total = 0.0": [route_row],
         }
     )
 
@@ -180,7 +180,8 @@ class TestComparison:
         assert result.delta.transit_days == pytest.approx(6.0, abs=0.1)
         assert result.delta.cost_usd_per_teu == pytest.approx(1832.27, abs=0.01)
         assert result.delta.hops == 3
-        assert "+6.0 days" in result.headline
+        assert "adds 6.0 days" in result.headline
+        assert "costs $1,832 per TEU" in result.headline
 
     def test_a_cut_lane_says_so(self, route_row):
         calls = {"count": 0}

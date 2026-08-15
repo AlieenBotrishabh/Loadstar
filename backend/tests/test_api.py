@@ -90,6 +90,54 @@ def test_route_search_round_trip(client_and_graph):
     assert graph.params_for("reduce(total = 0.0")["max_hops"] == 2
 
 
+def test_compare_accepts_a_flat_body(route_row):
+    """The comparison body is flat, not {request: ..., disruption_ids: ...}.
+
+    This is here because the endpoint originally used FastAPI's `embed`, which
+    nests every body parameter under its own name. The service-level tests all
+    passed and the live query checks all passed, because neither went over HTTP
+    — the only thing that caught it was calling the real endpoint.
+    """
+    graph = FakeGraph(
+        {
+            "collect(hub.code) AS found": [{"found": ["INNSA", "NLRTM"]}],
+            "affected_hubs, codes AS affected_hub_codes": [
+                {"affected_hub_codes": ["EGSUZ", "EGPSD"]}
+            ],
+            "collect(DISTINCT hub.code) AS codes": [{"codes": []}],
+            "reduce(total = 0.0": [route_row],
+        }
+    )
+    app = create_app()
+    app.dependency_overrides[get_graph] = lambda: graph
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/routes/compare",
+            json={
+                "origin": "INNSA",
+                "destination": "NLRTM",
+                "teu": 12,
+                "disruption_ids": ["DSR-SUEZ-BLOCK"],
+            },
+        )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["origin"] == "INNSA"
+    assert body["disruption_ids"] == ["DSR-SUEZ-BLOCK"]
+    assert body["baseline"] is not None
+
+
+def test_compare_requires_at_least_one_disruption(client_and_graph):
+    client, _ = client_and_graph
+    response = client.post(
+        "/api/routes/compare",
+        json={"origin": "INNSA", "destination": "NLRTM", "disruption_ids": []},
+    )
+
+    assert response.status_code == 422
+
+
 def test_unreachable_database_returns_a_typed_503(unreachable_graph):
     app = create_app()
     app.dependency_overrides[get_graph] = lambda: unreachable_graph

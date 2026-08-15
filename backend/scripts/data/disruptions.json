@@ -124,9 +124,9 @@
     "starts_on": "2026-08-14",
     "ends_on": "2026-08-21",
     "headline": "Gale-force winds suspend crane operations at the Cape",
-    "note": "Badly timed: the Cape route is carrying diverted Suez volume, so there is no slack in the alternative.",
+    "note": "Badly timed: the Cape route is carrying diverted Suez volume, so there is no slack in the alternative. Boxes are still moving, just slowly - crane hours are lost to the wind rather than the berth being closed.",
     "affects": [
-      { "hub": "ZACPT", "impact_pct": 60 },
+      { "hub": "ZACPT", "impact_pct": 45 },
       { "hub": "ZADUR", "impact_pct": 35 }
     ]
   },

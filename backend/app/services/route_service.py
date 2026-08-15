@@ -312,7 +312,15 @@ def _comparison_headline(
         return f"{lane} is still routable."
     if delta.transit_hours <= 0 and delta.cost_usd_per_teu <= 0:
         return f"{lane} is unaffected. The best route does not touch the disruption."
-    return (
-        f"{lane} still moves, but the reroute adds {delta.transit_days:+.1f} days "
-        f"and ${delta.cost_usd_per_teu:+,.0f} per TEU."
-    )
+
+    # Read as prose rather than as a diff: "adds 8.8 days and $610 per TEU",
+    # not "adds +8.8 days and $+610 per TEU".
+    parts: list[str] = []
+    if delta.transit_days:
+        verb = "adds" if delta.transit_days > 0 else "saves"
+        parts.append(f"{verb} {abs(delta.transit_days):.1f} days")
+    if delta.cost_usd_per_teu:
+        verb = "costs" if delta.cost_usd_per_teu > 0 else "saves"
+        parts.append(f"{verb} ${abs(delta.cost_usd_per_teu):,.0f} per TEU")
+
+    return f"{lane} still moves, but the reroute {' and '.join(parts)}."

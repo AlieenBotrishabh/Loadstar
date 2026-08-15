@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models.network import ALL_MODES, HubSummary, TransportMode
+from app.models.network import ALL_MODES, HubType, TransportMode
 
 # What the shipper is optimising for. The service turns this into the weight
 # parameters the ranking expression in SEARCH_ROUTES uses; keeping it an enum
@@ -58,6 +58,22 @@ class RouteRequest(BaseModel):
         return values
 
 
+class RouteComparisonRequest(RouteRequest):
+    """A route request plus the disruptions to simulate against it.
+
+    Kept as one flat body rather than two embedded objects. FastAPI's `embed`
+    would have nested this as {"request": {...}, "disruption_ids": [...]}, which
+    is a shape nobody guesses correctly from the outside — and did not match
+    what the client sent.
+    """
+
+    disruption_ids: list[str] = Field(
+        min_length=1,
+        description="Disruptions to simulate; their affected hubs become blocked",
+        examples=[["DSR-SUEZ-BLOCK"]],
+    )
+
+
 class RouteLeg(BaseModel):
     sequence: int
     from_: str = Field(alias="from")
@@ -78,8 +94,27 @@ class RouteLeg(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class RouteHub(BaseModel):
+    """A waypoint on a route.
+
+    Deliberately narrower than HubSummary: a route search returns up to eight
+    options of up to five hubs each, and repeating every port's capacity,
+    equipment and live disruption list forty times would bloat the payload for
+    fields the itinerary never shows. Ask /network/hubs/{code} for the rest.
+    """
+
+    code: str
+    name: str
+    city: str
+    country: str
+    region: str
+    type: HubType
+    lat: float
+    lon: float
+
+
 class RouteOption(BaseModel):
-    hubs: list[HubSummary]
+    hubs: list[RouteHub]
     legs: list[RouteLeg]
     hops: int
     cost_usd_per_teu: float

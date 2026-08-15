@@ -81,7 +81,15 @@ def _multi_hop_route(graph: GraphConnection) -> str:
     """The assignment asks for a traversal of two hops or more, explicitly."""
     result = route_service.search_routes(
         graph,
-        RouteRequest(origin="VNSGN", destination="RLDUI", teu=1, max_hops=4, limit=10),
+        RouteRequest(
+            origin="VNSGN",
+            destination="RLDUI",
+            teu=1,
+            max_hops=4,
+            limit=10,
+            # This check is about traversal depth, not disruption handling.
+            avoid_disrupted=False,
+        ),
     )
     assert result.options, f"no multi-hop route found: {result.suggestion}"
     deepest = max(result.options, key=lambda option: option.hops)

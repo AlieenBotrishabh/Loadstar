@@ -139,6 +139,11 @@ def waypoint_distance_km(hubs: dict[str, dict], chain: list[str]) -> float:
     return total
 
 
+def _slug(value: str) -> str:
+    """A short, stable tag for a corridor name, used in service codes."""
+    return "".join(word[0] for word in value.replace("-", " ").split()).upper()[:4]
+
+
 def _stable_rng(*parts: str) -> random.Random:
     """A generator seeded by content, so output never depends on iteration order.
 
@@ -162,19 +167,26 @@ def build_legs(
         mode_carriers.sort(key=lambda c: c["code"])
 
     legs: list[dict] = []
-    seen: set[tuple[str, str, str]] = set()
+    seen: set[tuple[str, str, str, str]] = set()
 
     for lane in lanes:
         mode = lane["mode"]
         profile = MODE_PROFILE[mode]
         via = lane.get("via", [])
         service_kind = lane.get("service", "feeder")
+        corridor = lane.get("corridor", "Other")
 
         for origin, destination, waypoints in (
             (lane["from"], lane["to"], via),
             (lane["to"], lane["from"], list(reversed(via))),
         ):
-            key = (origin, destination, mode)
+            # The corridor is part of the identity, so two services between the
+            # same pair coexist when they take genuinely different water. A
+            # carrier really does sell both a Suez-routed and a Cape-routed
+            # Nhava Sheva to Rotterdam sailing; they differ in distance, price,
+            # transit time and — the whole point — in which chokepoints they
+            # transit, so closing the canal kills one and leaves the other.
+            key = (origin, destination, mode, corridor)
             if key in seen:
                 continue
             if origin not in hubs or destination not in hubs:
@@ -184,7 +196,7 @@ def build_legs(
             chain = [origin, *waypoints, destination]
             distance = waypoint_distance_km(hubs, chain)
 
-            rng = _stable_rng(origin, destination, mode)
+            rng = _stable_rng(origin, destination, mode, corridor)
             mode_carriers = by_mode.get(mode) or by_mode["SEA"]
             carrier = mode_carriers[rng.randrange(len(mode_carriers))]
 
@@ -212,9 +224,11 @@ def build_legs(
                     "to": destination,
                     "mode": mode,
                     "carrier": carrier["code"],
-                    "service": f"{carrier['code']}-{origin[-3:]}{destination[-3:]}",
+                    # Unique per leg, and the key the loader MERGEs on — which is
+                    # what lets parallel services share a hub pair.
+                    "service": f"{carrier['code']}-{origin}-{destination}-{_slug(corridor)}",
                     "service_kind": service_kind,
-                    "corridor": lane.get("corridor", "Other"),
+                    "corridor": corridor,
                     "via": waypoints,
                     "distance_km": round(distance, 1),
                     "transit_hours": round(transit_hours, 1),
