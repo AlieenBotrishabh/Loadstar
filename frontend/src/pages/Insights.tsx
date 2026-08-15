@@ -170,9 +170,9 @@ export default function Insights() {
             <div className="mb-5">
               <h2 className="text-xl font-semibold">What each mode actually costs</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                Averaged across every service in the network. Air is roughly twenty times the cost
-                and thirty times the emissions of sea — which is why the planner only reaches for
-                it on critical cargo.
+                Averaged across every service in the network. Per kilometre, air runs about fifteen
+                times the cost and thirty times the emissions of sea — which is why the planner
+                only reaches for it on critical cargo.
               </p>
             </div>
           </Reveal>

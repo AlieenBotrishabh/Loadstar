@@ -247,8 +247,8 @@ ten disruption scenarios. Everything else is derived by
 profile — speed, terminal dwell, cost per TEU-kilometre, emissions per TEU-kilometre — and every
 leg's cost, transit time and CO₂ fall out of its distance. A Nhava Sheva to Rotterdam sailing costs
 what it costs *because of how far it is*, which means the route rankings mean something and the
-numbers stay internally consistent. Air comes out roughly 13× the cost and 30× the emissions of sea
-per kilometre, which is why the planner only reaches for it on critical cargo.
+numbers stay internally consistent. Per kilometre, air comes out at roughly 15× the cost and 32× the
+emissions of sea, which is why the planner only reaches for it on critical cargo.
 
 **Long-haul services carry a waypoint chain**, and distance is summed along it. This is what stops
 the Shanghai–Rotterdam mainline being priced as if ships sailed over Siberia (great-circle 8,900 km;
