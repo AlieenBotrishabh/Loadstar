@@ -104,7 +104,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     )
   }
 
-  return (await response.json()) as T
+  // A 200 is not a promise of JSON. A misconfigured deployment answers /api/*
+  // with the SPA's own index.html, and parsing that would surface as
+  // "Unexpected token '<'" — a message that tells the reader nothing about the
+  // actual problem, which is configuration.
+  try {
+    return (await response.json()) as T
+  } catch {
+    throw new ApiError(
+      'The API returned a response that was not JSON. In a deployed build this usually means ' +
+        'VITE_API_URL is unset or points at the frontend itself rather than at the API.',
+      { code: 'invalid_response', retryable: false, status: response.status },
+    )
+  }
 }
 
 function query(params: Record<string, string | number | boolean | null | undefined>) {
