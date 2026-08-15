@@ -5,7 +5,6 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "comment": "Client-side routing: every path that is not a real file serves the app shell, so a deep link like /shipments/SHP-2026-00042 does not 404 on refresh.",
       "source": "/((?!assets/|favicon\\.svg).*)",
       "destination": "/index.html"
     }

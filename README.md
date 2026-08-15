@@ -10,7 +10,7 @@ official Neo4j Python driver.
 
 | | |
 |---|---|
-| **Live demo** | _(add the Vercel URL here)_ |
+| **Live demo** | **https://loadstar-nine.vercel.app** |
 | **API docs** | _(add the Render URL)_ `/docs` |
 | **Screen recording** | _(add the link)_ |
 | **Stack** | React + TypeScript · FastAPI + Python 3.12 · CognoDB (Bolt 5.x) |
@@ -403,7 +403,7 @@ are marked `sync: false`, so Render prompts for them in its dashboard and stores
 rather than reading them from the repo. Set `CORS_ORIGINS` to the deployed frontend origin.
 
 **Frontend → Vercel.** Root directory `frontend`, with `VITE_API_URL` set to the Render URL (no
-trailing slash). [`vercel.json`](frontend/vercel.json) rewrites unknown paths to the app shell so a
+trailing slash). Deployed at https://loadstar-nine.vercel.app. [`vercel.json`](frontend/vercel.json) rewrites unknown paths to the app shell so a
 deep link like `/shipments/SHP-2026-00042` survives a refresh.
 
 A [`Dockerfile`](backend/Dockerfile) is included for anywhere else; it runs as a non-root user and
