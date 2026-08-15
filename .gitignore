@@ -28,6 +28,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # ---- Editors / OS --------------------------------------------------------
+.claude/
 .vscode/*
 !.vscode/extensions.json
 .idea/
