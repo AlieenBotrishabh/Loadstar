@@ -46,12 +46,13 @@ comfortable relational shape at all.
 In Cypher that is one `MATCH` with a `reduce`:
 
 ```cypher
-MATCH path = (origin:Hub {code: $origin})-[legs:LEG*1..4]->(destination:Hub {code: $destination})
+MATCH path = (origin:Hub {code: $origin})-[:LEG*1..4]->(destination:Hub {code: $destination})
 WHERE length(path) <= $max_hops
-  AND none(hub IN nodes(path) WHERE hub.code IN $blocked_hubs)
+WITH path, nodes(path) AS route_hubs, relationships(path) AS legs
+WHERE none(hub IN route_hubs WHERE hub.code IN $blocked_hubs)
   AND all(leg IN legs WHERE leg.capacity_teu >= $teu)
-WITH path, reduce(total = 0.0, leg IN legs | total + leg.cost_usd_per_teu) AS cost
-RETURN [hub IN nodes(path) | hub.code] AS route, cost ORDER BY cost LIMIT 10
+WITH route_hubs, reduce(total = 0.0, leg IN legs | total + leg.cost_usd_per_teu) AS cost
+RETURN [hub IN route_hubs | hub.code] AS route, cost ORDER BY cost LIMIT 10
 ```
 
 In SQL it is a recursive CTE that re-joins the legs table once per hop, materialises every partial

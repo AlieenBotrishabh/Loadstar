@@ -12,8 +12,12 @@ Two rules hold across this package:
    instead of recompiling for every distinct origin and destination.
 
 One consequence worth calling out: Cypher does not accept a parameter as the
-upper bound of a variable-length pattern, so `-[legs:LEG*1..4]->` keeps a
-literal bound and the caller's hop limit is applied by the parameterised
+upper bound of a variable-length pattern, so `-[:LEG*1..4]->` keeps a literal
+bound and the caller's hop limit is applied by the parameterised
 `length(path) <= $max_hops` predicate. Generating the bound into the string
 would have been the easy way to do it and the wrong one.
+
+A second constraint shapes every traversal here: CognoDB does not let you bind
+a variable to a variable-length pattern the way Neo4j does. See the note at the
+top of `routing.py` for the portable form and why it is used throughout.
 """
