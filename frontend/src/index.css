@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+
+/*
+  Design system.
+
+  The palette is built for a dark interface with a lit globe in it: a deep,
+  slightly blue near-black so the 3D canvas has somewhere to sit, three raised
+  surface tints for cards, and a restrained accent set. Transport modes get
+  fixed hues that never change meaning — sea is cyan, air is amber, rail is
+  violet, inland is emerald — so a colour on the globe means the same thing on
+  a chart and in a table.
+*/
+@theme {
+  --color-abyss: #05070f;
+  --color-hull: #0a0e1c;
+  --color-deck: #111729;
+  --color-rail-line: #1c2439;
+  --color-fog: #2a3350;
+
+  --color-ink: #f2f5ff;
+  --color-muted: #97a2c4;
+  --color-faint: #626d8d;
+
+  --color-beacon: #38e5d4;
+  --color-beacon-deep: #0f8f89;
+  --color-signal: #6d8cff;
+  --color-alert: #ff5c72;
+  --color-warn: #ffb545;
+  --color-good: #43d787;
+
+  --color-sea: #38bdf8;
+  --color-air: #fbbf24;
+  --color-railmode: #a78bfa;
+  --color-inland: #34d399;
+
+  --font-display: 'Inter Tight', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+
+  --radius-card: 1rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    /* Lenis drives scrolling; native smooth scroll would fight it. */
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: var(--color-abyss);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-beacon) 35%, transparent);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.022em;
+  }
+
+  /* Scrollbars, so panels do not look like a system dialog dropped into the page. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-fog) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-fog);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-faint);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-beacon);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* A card: raised surface, hairline border, faint inner top highlight. */
+  .surface {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-deck) 92%, white 8%) 0%,
+      var(--color-deck) 42%
+    );
+    border: 1px solid var(--color-rail-line);
+    border-radius: var(--radius-card);
+  }
+
+  .surface-quiet {
+    background: color-mix(in oklab, var(--color-hull) 88%, transparent);
+    border: 1px solid var(--color-rail-line);
+    border-radius: var(--radius-card);
+  }
+
+  /* Glass panels that sit over the globe. */
+  .glass {
+    background: color-mix(in oklab, var(--color-hull) 78%, transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid color-mix(in oklab, var(--color-fog) 70%, transparent);
+  }
+
+  .hairline {
+    border-color: var(--color-rail-line);
+  }
+
+  /* Numbers in tables need to line up; text does not. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  .label-caps {
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+    font-weight: 600;
+  }
+}
+
+@layer utilities {
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  }
+}
+
+/*
+  Anyone who has asked their system to stop moving things gets a static page.
+  The 3D canvas swaps to a still frame and every scroll animation resolves to
+  its final state rather than never arriving.
+*/
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

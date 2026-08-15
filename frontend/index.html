@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#05070f" />
+    <title>Loadstar — disruption-aware freight routing</title>
+    <meta
+      name="description"
+      content="Plan a container across a global freight network, close a chokepoint, and watch the reroute price itself. Built on CognoDB, a graph database reached over Bolt."
+    />
+
+    <!-- Self-hosted-by-CDN fonts are a request the page can do without; the
+         stack in index.css falls back to the platform UI font, which on every
+         target OS is a well-drawn grotesque anyway. -->
+    <style>
+      /* Paint the background before the bundle lands, so the first frame is not
+         a white flash on a page that is deliberately very dark. */
+      html,
+      body {
+        background-color: #05070f;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <div style="padding: 3rem; color: #f2f5ff; font-family: system-ui, sans-serif">
+        <h1>Loadstar needs JavaScript</h1>
+        <p style="color: #97a2c4">
+          This application renders a 3D network globe and queries a graph database live, both of
+          which need scripting enabled.
+        </p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
